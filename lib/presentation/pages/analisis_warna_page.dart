@@ -1,0 +1,282 @@
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../core/constants/api_endpoints.dart';
+import '../../core/constants/app_colors.dart';
+import '../../data/models/scan_response_model.dart';
+import '../../data/models/wardrobe_models.dart';
+import 'rekomendasi_page.dart';
+
+/// Halaman 6: Analisis Warna
+class AnalisisWarnaPage extends StatelessWidget {
+  final ScanResponseModel scanResult;
+  final Uint8List? localImageBytes;
+  final String clothingType;
+  final void Function(OutfitHistory) onScanDone;
+  final void Function(FavoriteItem, bool add) onFavoriteToggle;
+  final bool Function(int productId) isFavorite;
+
+  const AnalisisWarnaPage({
+    super.key,
+    required this.scanResult,
+    this.localImageBytes,
+    required this.clothingType,
+    required this.onScanDone,
+    required this.onFavoriteToggle,
+    required this.isFavorite,
+  });
+
+  String _formatUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    if (url.contains('localhost:8000')) {
+      return url.replaceAll('localhost:8000', ApiEndpoints.baseStorageUrl.replaceAll('http://', ''));
+    }
+    if (url.startsWith('/')) return '${ApiEndpoints.baseStorageUrl}$url';
+    return url;
+  }
+
+  Color _hexColor(String hex) {
+    try {
+      return AppColors.fromHex(hex);
+    } catch (_) {
+      return AppColors.peach;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shirt    = scanResult.detectedShirt;
+    final imgUrl   = _formatUrl(shirt.previewImageUrl);
+    final harmony  = scanResult.harmonyTargets.isNotEmpty
+        ? scanResult.harmonyTargets.first
+        : null;
+
+    // Daftarkan ke riwayat
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      onScanDone(OutfitHistory(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        scannedAt: DateTime.now(),
+        clothingType: clothingType,
+        detectedColor: shirt.colorName,
+        detectedHex: shirt.hexCode,
+        result: scanResult,
+      ));
+    });
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Analisis Warna'),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Foto Pakaian
+                  Container(
+                    width: double.infinity,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceWarm,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: localImageBytes != null
+                          ? Image.memory(localImageBytes!, fit: BoxFit.cover)
+                          : imgUrl.isNotEmpty
+                              ? CachedNetworkImage(imageUrl: imgUrl, fit: BoxFit.cover)
+                              : const Center(
+                                  child: Icon(Icons.checkroom_rounded, size: 60,
+                                      color: AppColors.textMuted)),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Warna Dominan
+                  const Text('Warna Dominan',
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      // Swatch utama
+                      _buildColorSwatch(shirt.hexCode, size: 48),
+                      const SizedBox(width: 10),
+                      // Swatches harmoni
+                      ...scanResult.harmonyTargets.take(2).map(
+                            (t) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: _buildColorSwatch(t.hex, size: 40),
+                            ),
+                          ),
+                      const SizedBox(width: 6),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            shirt.hexCode.toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'monospace',
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            shirt.colorName,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Harmoni Warna
+                  if (harmony != null) ...[
+                    const Text('Harmoni Warna',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _buildColorSwatch(harmony.hex, size: 28),
+                              const SizedBox(width: 10),
+                              Text(
+                                harmony.name,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            harmony.description,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+
+                  // Tips Padu Padan
+                  if (scanResult.stylingTips.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.peach.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('💡', style: TextStyle(fontSize: 18)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Tips Padu Padan',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  scanResult.stylingTips,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
+          // Tombol Lanjut ke Rekomendasi
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RekomendasiPage(
+                      scanResult: scanResult,
+                      localImageBytes: localImageBytes,
+                      clothingType: clothingType,
+                      onFavoriteToggle: onFavoriteToggle,
+                      isFavorite: isFavorite,
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Lanjut ke Rekomendasi →'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildColorSwatch(String hex, {double size = 36}) {
+    final c = _hexColor(hex);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: c,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: c.withOpacity(0.3),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+    );
+  }
+}
