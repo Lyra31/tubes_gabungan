@@ -17,15 +17,15 @@ class _LoginPageState extends State<LoginPage>
   bool _isLoading = false;
 
   // Login controllers
-  final _loginEmailCtrl    = TextEditingController();
+  final _loginEmailCtrl = TextEditingController();
   final _loginPasswordCtrl = TextEditingController();
   bool _loginPasswordVisible = false;
 
   // Register controllers
-  final _regNameCtrl     = TextEditingController();
-  final _regEmailCtrl    = TextEditingController();
+  final _regNameCtrl = TextEditingController();
+  final _regEmailCtrl = TextEditingController();
   final _regPasswordCtrl = TextEditingController();
-  final _regConfirmCtrl  = TextEditingController();
+  final _regConfirmCtrl = TextEditingController();
   bool _regPasswordVisible = false;
 
   @override
@@ -47,7 +47,7 @@ class _LoginPageState extends State<LoginPage>
   }
 
   void _handleLogin() async {
-    final email    = _loginEmailCtrl.text.trim();
+    final email = _loginEmailCtrl.text.trim();
     final password = _loginPasswordCtrl.text;
 
     if (email.isEmpty || password.isEmpty) {
@@ -69,10 +69,10 @@ class _LoginPageState extends State<LoginPage>
   }
 
   void _handleRegister() async {
-    final name     = _regNameCtrl.text.trim();
-    final email    = _regEmailCtrl.text.trim();
+    final name = _regNameCtrl.text.trim();
+    final email = _regEmailCtrl.text.trim();
     final password = _regPasswordCtrl.text;
-    final confirm  = _regConfirmCtrl.text;
+    final confirm = _regConfirmCtrl.text;
 
     if (name.isEmpty || email.isEmpty || password.isEmpty) {
       _showSnack('Semua field wajib diisi', isError: true);
@@ -358,8 +358,8 @@ class _LoginPageState extends State<LoginPage>
                 size: 20,
                 color: AppColors.textMuted,
               ),
-              onPressed: () => setState(
-                  () => _regPasswordVisible = !_regPasswordVisible),
+              onPressed: () =>
+                  setState(() => _regPasswordVisible = !_regPasswordVisible),
             ),
           ),
         ),
