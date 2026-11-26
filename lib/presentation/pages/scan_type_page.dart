@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../data/models/wardrobe_models.dart';
 import 'scan_page.dart';
 
-/// Halaman 4: Pilih Jenis Pakaian - Atasan / Bawahan / Outfit Lengkap
+/// Halaman: Pilih Jenis Pakaian
+/// Pilihan: Atasan / Bawahan
 class ScanTypePage extends StatelessWidget {
   final void Function(OutfitHistory) onScanDone;
   final void Function(FavoriteItem, bool add) onFavoriteToggle;
@@ -17,9 +19,14 @@ class ScanTypePage extends StatelessWidget {
     required this.isFavorite,
   });
 
-  void _proceed(BuildContext ctx, String clothingType, ImageSource source) {
+  // Menuju halaman scan
+  void _proceed(
+    BuildContext context,
+    String clothingType,
+    ImageSource source,
+  ) {
     Navigator.push(
-      ctx,
+      context,
       MaterialPageRoute(
         builder: (_) => ScanPage(
           clothingType: clothingType,
@@ -32,72 +39,126 @@ class ScanTypePage extends StatelessWidget {
     );
   }
 
-  void _showSourceDialog(BuildContext ctx, String clothingType) {
+  // Dialog pilihan kamera atau galeri
+  void _showSourceDialog(
+    BuildContext context,
+    String clothingType,
+  ) {
     showModalBottomSheet(
-      context: ctx,
+      context: context,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) {
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
+      ),
+      builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 40,
-                  height: 4,
+                  width: 42,
+                  height: 5,
                   decoration: BoxDecoration(
                     color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 const Text(
                   'Pilih Sumber Foto',
                   style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
-                  'untuk $clothingType',
+                  'Pilih foto untuk $clothingType',
                   style: const TextStyle(
-                      fontSize: 13, color: AppColors.textSecondary),
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 Row(
                   children: [
+                    // PILIH KAMERA
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          Navigator.pop(ctx);
-                          _proceed(ctx, clothingType, ImageSource.camera);
+                          Navigator.pop(sheetContext);
+
+                          _proceed(
+                            context,
+                            clothingType,
+                            ImageSource.camera,
+                          );
                         },
-                        icon: const Icon(Icons.camera_alt_rounded),
-                        label: const Text('Ambil Foto\n(Kamera)',
-                            textAlign: TextAlign.center),
+                        icon: const Icon(
+                          Icons.camera_alt_rounded,
+                          size: 22,
+                        ),
+                        label: const Text(
+                          'Ambil Foto\n(Kamera)',
+                          textAlign: TextAlign.center,
+                        ),
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 18,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
+
                     const SizedBox(width: 12),
+
+                    // PILIH GALERI
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          Navigator.pop(ctx);
-                          _proceed(ctx, clothingType, ImageSource.gallery);
+                          Navigator.pop(sheetContext);
+
+                          _proceed(
+                            context,
+                            clothingType,
+                            ImageSource.gallery,
+                          );
                         },
-                        icon: const Icon(Icons.photo_library_rounded),
-                        label: const Text('Pilih\nGaleri',
-                            textAlign: TextAlign.center),
+                        icon: const Icon(
+                          Icons.photo_library_rounded,
+                          size: 22,
+                        ),
+                        label: const Text(
+                          'Pilih Foto\n(Galeri)',
+                          textAlign: TextAlign.center,
+                        ),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          foregroundColor: AppColors.textPrimary,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 18,
+                          ),
+                          side: const BorderSide(
+                            color: AppColors.border,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
               ],
             ),
           ),
@@ -113,89 +174,60 @@ class ScanTypePage extends StatelessWidget {
       appBar: AppBar(
         leading: const BackButton(),
         title: const Text('Scan Pakaian'),
+        backgroundColor: AppColors.background,
+        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const SizedBox(height: 10),
+
             const Text(
-              'Pilih jenis foto yang ingin dianalisis',
+              'Pilih Jenis Pakaian',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              'Pilih jenis pakaian yang ingin dianalisis '
+              'warna dan kecocokannya.',
               style: TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 20),
 
+            const SizedBox(height: 28),
+
+            // PILIHAN ATASAN
             _buildTypeCard(
               context,
               clothingType: 'Atasan',
-              subtitle: 'Contoh: kemeja, kaos',
-              icon: Icons.dry_cleaning_rounded,
-              onTap: () => _showSourceDialog(context, 'Atasan'),
+              subtitle: 'Contoh: kemeja, kaos, blouse',
+              imagePath: 'assets/images/atasan.png',
+              onTap: () {
+                _showSourceDialog(context, 'Atasan');
+              },
             ),
-            const SizedBox(height: 14),
+
+            const SizedBox(height: 16),
+
+            // PILIHAN BAWAHAN
             _buildTypeCard(
               context,
               clothingType: 'Bawahan',
               subtitle: 'Contoh: celana, rok',
-              icon: Icons.style_rounded,
-              onTap: () => _showSourceDialog(context, 'Bawahan'),
-            ),
-            const SizedBox(height: 14),
-            _buildTypeCard(
-              context,
-              clothingType: 'Outfit Lengkap',
-              subtitle: 'Atasan + Bawahan',
-              icon: Icons.checkroom_rounded,
-              onTap: () => _showSourceDialog(context, 'Outfit Lengkap'),
-            ),
-
-            const SizedBox(height: 28),
-            const Row(
-              children: [
-                Expanded(child: Divider()),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Text('Atau',
-                      style: TextStyle(
-                          fontSize: 13, color: AppColors.textMuted)),
-                ),
-                Expanded(child: Divider()),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Tombol bawah langsung
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () =>
-                        _proceed(context, 'Atasan', ImageSource.camera),
-                    icon: const Icon(Icons.camera_alt_rounded, size: 18),
-                    label: const Text('Ambil Foto\n(Kamera)',
-                        textAlign: TextAlign.center),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () =>
-                        _proceed(context, 'Atasan', ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_rounded, size: 18),
-                    label: const Text('Pilih dari\nGaleri',
-                        textAlign: TextAlign.center),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                  ),
-                ),
-              ],
+              imagePath: 'assets/images/bawahan.png',
+              onTap: () {
+                _showSourceDialog(context, 'Bawahan');
+              },
             ),
           ],
         ),
@@ -203,41 +235,61 @@ class ScanTypePage extends StatelessWidget {
     );
   }
 
+  // Widget kartu pilihan jenis pakaian
   Widget _buildTypeCard(
     BuildContext context, {
     required String clothingType,
     required String subtitle,
-    required IconData icon,
+    required String imagePath,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: AppColors.border,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
         child: Row(
           children: [
+            // GAMBAR PAKAIAN
             Container(
-              width: 60,
-              height: 60,
+              width: 65,
+              height: 65,
+              padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 color: AppColors.surfaceWarm,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(15),
               ),
-              child: Icon(icon, size: 30, color: AppColors.textPrimary),
+              child: Image.asset(
+                imagePath,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(
+                    Icons.checkroom_rounded,
+                    size: 34,
+                    color: AppColors.textPrimary,
+                  );
+                },
+              ),
             ),
-            const SizedBox(width: 16),
+
+            const SizedBox(width: 18),
+
+            // INFORMASI JENIS PAKAIAN
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,14 +297,14 @@ class ScanTypePage extends StatelessWidget {
                   Text(
                     clothingType,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 5),
                   Text(
-                    '($subtitle)',
+                    subtitle,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -261,8 +313,12 @@ class ScanTypePage extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded,
-                size: 16, color: AppColors.textMuted),
+
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 17,
+              color: AppColors.textMuted,
+            ),
           ],
         ),
       ),
