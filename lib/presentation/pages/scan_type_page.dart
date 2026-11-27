@@ -25,6 +25,7 @@ class ScanTypePage extends StatefulWidget {
 
 class _ScanTypePageState extends State<ScanTypePage> {
   String _selected = 'Atasan';
+  String _selectedGender = 'Wanita';
 
   void _proceed(ImageSource source) {
     Navigator.push(
@@ -32,6 +33,7 @@ class _ScanTypePageState extends State<ScanTypePage> {
       MaterialPageRoute(
         builder: (_) => ScanPage(
           clothingType: _selected,
+          gender: _selectedGender,
           initialSource: source,
           onScanDone: widget.onScanDone,
           onFavoriteToggle: widget.onFavoriteToggle,
@@ -101,7 +103,32 @@ class _ScanTypePageState extends State<ScanTypePage> {
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 22),
+
+            // ── Pilih Gender (Wanita / Pria) ──
+            Row(
+              children: [
+                Expanded(
+                  child: _buildGenderChip(
+                    label: 'Wanita',
+                    icon: Icons.female_rounded,
+                    isSelected: _selectedGender == 'Wanita',
+                    onTap: () => setState(() => _selectedGender = 'Wanita'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildGenderChip(
+                    label: 'Pria',
+                    icon: Icons.male_rounded,
+                    isSelected: _selectedGender == 'Pria',
+                    onTap: () => setState(() => _selectedGender = 'Pria'),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
 
             // ── Kartu Atasan ──
             _buildTypeCard(
@@ -149,8 +176,8 @@ class _ScanTypePageState extends State<ScanTypePage> {
                   Expanded(
                     child: Text(
                       _selected == 'Atasan'
-                          ? 'Scan Atasan → Mendapatkan rekomendasi Bawahan yang serasi'
-                          : 'Scan Bawahan → Mendapatkan rekomendasi Atasan yang serasi',
+                          ? 'Scan Atasan ($_selectedGender) → Mendapatkan rekomendasi Bawahan $_selectedGender yang serasi'
+                          : 'Scan Bawahan ($_selectedGender) → Mendapatkan rekomendasi Atasan $_selectedGender yang serasi',
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: AppColors.navy,
@@ -218,6 +245,57 @@ class _ScanTypePageState extends State<ScanTypePage> {
             ),
 
             const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGenderChip({
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.navy : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected ? AppColors.navy : AppColors.border,
+            width: 1.5,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.navy.withAlpha(45),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 19,
+              color: isSelected ? Colors.white : AppColors.navy,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'Outfit $label',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? Colors.white : AppColors.navy,
+              ),
+            ),
           ],
         ),
       ),

@@ -6,7 +6,7 @@ import '../models/product_model.dart';
 import '../models/scan_response_model.dart';
 
 abstract class OutfitRemoteDataSource {
-  Future<ScanResponseModel> scanOutfit(XFile imageFile);
+  Future<ScanResponseModel> scanOutfit(XFile imageFile, {String clothingType = 'Atasan', String gender = 'Wanita'});
   Future<ScanResponseModel> previewRecommendations(String hexCode);
   Future<List<ProductModel>> getProducts({String? category});
 }
@@ -17,7 +17,7 @@ class OutfitRemoteDataSourceImpl implements OutfitRemoteDataSource {
   OutfitRemoteDataSourceImpl({required this.apiClient});
 
   @override
-  Future<ScanResponseModel> scanOutfit(XFile imageFile) async {
+  Future<ScanResponseModel> scanOutfit(XFile imageFile, {String clothingType = 'Atasan', String gender = 'Wanita'}) async {
     try {
       final bytes = await imageFile.readAsBytes();
       final fileName = imageFile.name.isNotEmpty ? imageFile.name : 'upload_${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -27,6 +27,8 @@ class OutfitRemoteDataSourceImpl implements OutfitRemoteDataSource {
           bytes,
           filename: fileName,
         ),
+        'clothing_type': clothingType,
+        'gender': gender,
       });
 
       final response = await apiClient.dio.post(

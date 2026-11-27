@@ -10,8 +10,8 @@ class OutfitRepositoryImpl implements OutfitRepository {
   OutfitRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<ScanResponseModel> scanOutfit(XFile imageFile) {
-    return remoteDataSource.scanOutfit(imageFile);
+  Future<ScanResponseModel> scanOutfit(XFile imageFile, {String clothingType = 'Atasan', String gender = 'Wanita'}) {
+    return remoteDataSource.scanOutfit(imageFile, clothingType: clothingType, gender: gender);
   }
 
   @override

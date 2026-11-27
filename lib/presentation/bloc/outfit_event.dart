@@ -12,14 +12,18 @@ abstract class OutfitEvent extends Equatable {
 class ScanOutfitSubmitted extends OutfitEvent {
   final XFile imageFile;
   final Uint8List? imageBytes;
+  final String clothingType;
+  final String gender;
 
   const ScanOutfitSubmitted({
     required this.imageFile,
     this.imageBytes,
+    this.clothingType = 'Atasan',
+    this.gender = 'Wanita',
   });
 
   @override
-  List<Object?> get props => [imageFile.name, imageFile.path];
+  List<Object?> get props => [imageFile.name, imageFile.path, clothingType, gender];
 }
 
 class PreviewColorSubmitted extends OutfitEvent {

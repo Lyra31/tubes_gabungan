@@ -12,6 +12,7 @@ import 'analisis_warna_page.dart';
 /// Halaman 5: Proses Deteksi + Halaman pilih foto
 class ScanPage extends StatefulWidget {
   final String clothingType;
+  final String gender;
   final ImageSource? initialSource;
   final void Function(OutfitHistory) onScanDone;
   final void Function(FavoriteItem, bool add) onFavoriteToggle;
@@ -21,6 +22,7 @@ class ScanPage extends StatefulWidget {
   const ScanPage({
     super.key,
     required this.clothingType,
+    this.gender = 'Wanita',
     this.initialSource,
     required this.onScanDone,
     required this.onFavoriteToggle,
@@ -66,8 +68,10 @@ class _ScanPageState extends State<ScanPage> {
   void _analyzeOutfit() {
     if (_selectedImage == null) return;
     context.read<OutfitBloc>().add(ScanOutfitSubmitted(
-      imageFile:  _selectedImage!,
-      imageBytes: _imageBytes,
+      imageFile:    _selectedImage!,
+      imageBytes:   _imageBytes,
+      clothingType: widget.clothingType,
+      gender:       widget.gender,
     ));
   }
 
@@ -197,7 +201,7 @@ class _ScanPageState extends State<ScanPage> {
           backgroundColor: AppColors.background,
           appBar: AppBar(
             leading: const BackButton(),
-            title: Text('Scan ${widget.clothingType}'),
+            title: Text('Scan ${widget.clothingType} (${widget.gender})'),
           ),
           body: Stack(
             children: [

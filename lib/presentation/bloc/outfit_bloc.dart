@@ -19,7 +19,11 @@ class OutfitBloc extends Bloc<OutfitEvent, OutfitState> {
   ) async {
     emit(const OutfitScanLoading(message: 'Mengekstrak warna baju (K-Means) & menghitung harmoni warna...'));
     try {
-      final result = await repository.scanOutfit(event.imageFile);
+      final result = await repository.scanOutfit(
+        event.imageFile,
+        clothingType: event.clothingType,
+        gender: event.gender,
+      );
       final bytes = event.imageBytes ?? await event.imageFile.readAsBytes();
       emit(OutfitScanSuccess(
         result: result,
