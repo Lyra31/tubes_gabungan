@@ -2,12 +2,21 @@ import 'package:dio/dio.dart';
 import '../constants/api_endpoints.dart';
 
 class ApiClient {
+  static final ApiClient _instance = ApiClient._internal();
+
+  factory ApiClient({String? baseUrl}) {
+    if (baseUrl != null) {
+      _instance.dio.options.baseUrl = baseUrl;
+    }
+    return _instance;
+  }
+
   late final Dio dio;
 
-  ApiClient({String? baseUrl}) {
+  ApiClient._internal() {
     dio = Dio(
       BaseOptions(
-        baseUrl: baseUrl ?? ApiEndpoints.baseUrl,
+        baseUrl: ApiEndpoints.baseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
         headers: {
@@ -27,5 +36,17 @@ class ApiClient {
         error: true,
       ),
     );
+  }
+
+  void setToken(String? token) {
+    if (token != null && token.isNotEmpty) {
+      dio.options.headers['Authorization'] = 'Bearer $token';
+    } else {
+      dio.options.headers.remove('Authorization');
+    }
+  }
+
+  void clearToken() {
+    dio.options.headers.remove('Authorization');
   }
 }

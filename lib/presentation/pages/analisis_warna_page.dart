@@ -8,13 +8,15 @@ import '../../data/models/wardrobe_models.dart';
 import 'rekomendasi_page.dart';
 
 /// Halaman 6: Analisis Warna
-class AnalisisWarnaPage extends StatelessWidget {
+class AnalisisWarnaPage extends StatefulWidget {
   final ScanResponseModel scanResult;
   final Uint8List? localImageBytes;
   final String clothingType;
   final void Function(OutfitHistory) onScanDone;
   final void Function(FavoriteItem, bool add) onFavoriteToggle;
   final bool Function(int productId) isFavorite;
+  final VoidCallback? onOpenFavorit;
+  final bool saveToHistory;
 
   const AnalisisWarnaPage({
     super.key,
@@ -24,15 +26,52 @@ class AnalisisWarnaPage extends StatelessWidget {
     required this.onScanDone,
     required this.onFavoriteToggle,
     required this.isFavorite,
+    this.onOpenFavorit,
+    this.saveToHistory = true,
   });
+
+  @override
+  State<AnalisisWarnaPage> createState() => _AnalisisWarnaPageState();
+}
+
+class _AnalisisWarnaPageState extends State<AnalisisWarnaPage> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.saveToHistory) {
+      final shirt = widget.scanResult.detectedShirt;
+      final harmony = widget.scanResult.harmonyTargets.isNotEmpty
+          ? widget.scanResult.harmonyTargets.first
+          : null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.onScanDone(OutfitHistory(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          scannedAt: DateTime.now(),
+          clothingType: widget.clothingType,
+          detectedColor: shirt.colorName,
+          detectedHex: shirt.hexCode,
+          harmonyType: harmony?.label ?? '',
+          previewImageUrl: shirt.previewImageUrl,
+          localImageBytes: widget.localImageBytes,
+          result: widget.scanResult,
+        ));
+      });
+    }
+  }
 
   String _formatUrl(String? url) {
     if (url == null || url.isEmpty) return '';
-    if (url.contains('localhost:8000')) {
-      return url.replaceAll('localhost:8000', ApiEndpoints.baseStorageUrl.replaceAll('http://', ''));
+    var formatted = url;
+    if (formatted.contains('localhost:8000')) {
+      formatted = formatted.replaceAll('http://localhost:8000', ApiEndpoints.baseStorageUrl);
     }
-    if (url.startsWith('/')) return '${ApiEndpoints.baseStorageUrl}$url';
-    return url;
+    if (formatted.contains('127.0.0.1:8000')) {
+      formatted = formatted.replaceAll('http://127.0.0.1:8000', ApiEndpoints.baseStorageUrl);
+    }
+    if (formatted.startsWith('/')) {
+      return '${ApiEndpoints.baseStorageUrl}$formatted';
+    }
+    return formatted;
   }
 
   Color _hexColor(String hex) {
@@ -45,23 +84,18 @@ class AnalisisWarnaPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scanResult = widget.scanResult;
+    final localImageBytes = widget.localImageBytes;
+    final clothingType = widget.clothingType;
+    final onFavoriteToggle = widget.onFavoriteToggle;
+    final isFavorite = widget.isFavorite;
+    final onOpenFavorit = widget.onOpenFavorit;
+
     final shirt    = scanResult.detectedShirt;
     final imgUrl   = _formatUrl(shirt.previewImageUrl);
     final harmony  = scanResult.harmonyTargets.isNotEmpty
         ? scanResult.harmonyTargets.first
         : null;
-
-    // Daftarkan ke riwayat
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      onScanDone(OutfitHistory(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        scannedAt: DateTime.now(),
-        clothingType: clothingType,
-        detectedColor: shirt.colorName,
-        detectedHex: shirt.hexCode,
-        result: scanResult,
-      ));
-    });
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -88,7 +122,7 @@ class AnalisisWarnaPage extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
                       child: localImageBytes != null
-                          ? Image.memory(localImageBytes!, fit: BoxFit.cover)
+                          ? Image.memory(localImageBytes, fit: BoxFit.cover)
                           : imgUrl.isNotEmpty
                               ? CachedNetworkImage(imageUrl: imgUrl, fit: BoxFit.cover)
                               : const Center(
@@ -248,6 +282,7 @@ class AnalisisWarnaPage extends StatelessWidget {
                       clothingType: clothingType,
                       onFavoriteToggle: onFavoriteToggle,
                       isFavorite: isFavorite,
+                      onOpenFavorit: onOpenFavorit,
                     ),
                   ),
                 );

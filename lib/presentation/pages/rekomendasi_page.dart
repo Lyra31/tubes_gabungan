@@ -14,6 +14,7 @@ class RekomendasiPage extends StatefulWidget {
   final String clothingType;
   final void Function(FavoriteItem, bool add) onFavoriteToggle;
   final bool Function(int productId) isFavorite;
+  final VoidCallback? onOpenFavorit;
 
   const RekomendasiPage({
     super.key,
@@ -22,6 +23,7 @@ class RekomendasiPage extends StatefulWidget {
     required this.clothingType,
     required this.onFavoriteToggle,
     required this.isFavorite,
+    this.onOpenFavorit,
   });
 
   @override
@@ -41,7 +43,7 @@ class _RekomendasiPageState extends State<RekomendasiPage> {
         .toSet();
   }
 
-  void _toggleFav(RecommendationModel rec) {
+  void _toggleFav(RecommendationModel rec, {bool silent = false}) {
     final isFav = _favIds.contains(rec.id);
     final item = FavoriteItem(
       id: '${rec.id}_${DateTime.now().millisecondsSinceEpoch}',
@@ -60,17 +62,40 @@ class _RekomendasiPageState extends State<RekomendasiPage> {
         _favIds.add(rec.id);
       }
     });
+    if (!silent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              isFav ? 'Dihapus dari Favorit' : 'Disimpan ke Favorit! ❤️'),
+          duration: const Duration(milliseconds: 1200),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          backgroundColor:
+              isFav ? AppColors.textSecondary : AppColors.heart,
+        ),
+      );
+    }
+  }
+
+  void _saveAndGoFavorit(List<RecommendationModel> recs) {
+    if (_favIds.isEmpty) {
+      for (final rec in recs) {
+        if (!_favIds.contains(rec.id)) {
+          _toggleFav(rec, silent: true);
+        }
+      }
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            isFav ? 'Dihapus dari Favorit' : 'Disimpan ke Favorit! ❤️'),
-        duration: const Duration(milliseconds: 1200),
+        content: Text('${_favIds.length} rekomendasi tersimpan di Favorit! ❤️'),
+        duration: const Duration(milliseconds: 1500),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        backgroundColor:
-            isFav ? AppColors.textSecondary : AppColors.heart,
+        backgroundColor: AppColors.heart,
       ),
     );
+    Navigator.popUntil(context, (r) => r.isFirst);
+    widget.onOpenFavorit?.call();
   }
 
   String _fmtUrl(String url) {
@@ -89,10 +114,47 @@ class _RekomendasiPageState extends State<RekomendasiPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         leading: const BackButton(),
-        title: const Text('Rekomendasi Outfit'),
+        title: Text(
+          widget.clothingType == 'Atasan'
+              ? 'Rekomendasi Bawahan'
+              : 'Rekomendasi Atasan',
+        ),
       ),
       body: Column(
         children: [
+          // Info jenis pakaian yang discan
+          Container(
+            margin: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.navy.withAlpha(12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  widget.clothingType == 'Atasan'
+                      ? Icons.dry_cleaning_rounded
+                      : Icons.style_rounded,
+                  color: AppColors.navy,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    widget.clothingType == 'Atasan'
+                        ? 'Scan Atasan → Ini rekomendasi Bawahan yang cocok'
+                        : 'Scan Bawahan → Ini rekomendasi Atasan yang cocok',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           // Banner "Rekomendasi terbaik untukmu!"
           Container(
             margin: const EdgeInsets.fromLTRB(20, 8, 20, 0),
@@ -140,13 +202,12 @@ class _RekomendasiPageState extends State<RekomendasiPage> {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () {
-                      // Scroll/navigate to favorit tab
-                      Navigator.popUntil(context, (r) => r.isFirst);
-                    },
-                    icon: const Icon(Icons.favorite_outline_rounded, size: 18,
+                    onPressed: recs.isEmpty ? null : () => _saveAndGoFavorit(recs),
+                    icon: const Icon(Icons.favorite_rounded, size: 18,
                         color: AppColors.heart),
-                    label: const Text('Simpan Favorit'),
+                    label: Text(_favIds.isEmpty
+                        ? 'Simpan Semua'
+                        : 'Favorit (${_favIds.length})'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.heart,
                       side: const BorderSide(color: AppColors.heart),

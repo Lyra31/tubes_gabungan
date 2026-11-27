@@ -1,5 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../core/constants/api_endpoints.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/network/api_client.dart';
 import '../../core/widgets/warm_background.dart';
 import '../../data/models/user_model.dart';
 import 'main_shell.dart';
@@ -57,15 +60,34 @@ class _LoginPageState extends State<LoginPage>
 
     setState(() => _isLoading = true);
 
-    // Simulasi delay network (akan diganti dengan real API di Tahap 3)
-    await Future.delayed(const Duration(milliseconds: 1200));
+    try {
+      final response = await ApiClient().dio.post(
+        ApiEndpoints.login,
+        data: {
+          'email': email,
+          'password': password,
+        },
+      );
 
-    if (!mounted) return;
-    setState(() => _isLoading = false);
+      if (!mounted) return;
+      final data = response.data as Map<String, dynamic>;
+      final userMap = Map<String, dynamic>.from(data['user'] as Map);
+      userMap['token'] = data['token'];
 
-    // Buat user dummy dan navigasi ke main app
-    final user = UserModel(name: email.split('@').first, email: email);
-    _goToMain(user);
+      final user = UserModel.fromJson(userMap);
+      ApiClient().setToken(user.token);
+
+      setState(() => _isLoading = false);
+      _goToMain(user);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showSnack(_extractDioError(e, 'Email atau password salah, atau akun belum terdaftar.'), isError: true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showSnack('Terjadi kesalahan: $e', isError: true);
+    }
   }
 
   void _handleRegister() async {
@@ -88,15 +110,62 @@ class _LoginPageState extends State<LoginPage>
     }
 
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 1200));
 
-    if (!mounted) return;
-    setState(() => _isLoading = false);
+    try {
+      final response = await ApiClient().dio.post(
+        ApiEndpoints.register,
+        data: {
+          'name': name,
+          'email': email,
+          'password': password,
+          'password_confirmation': confirm,
+        },
+      );
 
-    _showSnack('Akun berhasil dibuat! Selamat datang, $name ✨');
-    final user = UserModel(name: name, email: email);
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (mounted) _goToMain(user);
+      if (!mounted) return;
+      final data = response.data as Map<String, dynamic>;
+      final userMap = Map<String, dynamic>.from(data['user'] as Map);
+      userMap['token'] = data['token'];
+
+      final user = UserModel.fromJson(userMap);
+      ApiClient().setToken(user.token);
+
+      setState(() => _isLoading = false);
+      _showSnack('Akun berhasil dibuat! Selamat datang, ${user.name} ✨');
+      await Future.delayed(const Duration(milliseconds: 500));
+      if (mounted) _goToMain(user);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showSnack(_extractDioError(e, 'Registrasi gagal. Periksa kembali data Anda.'), isError: true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showSnack('Terjadi kesalahan: $e', isError: true);
+    }
+  }
+
+  String _extractDioError(DioException e, String fallback) {
+    if (e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.connectionTimeout) {
+      return 'Tidak dapat terhubung ke server. Pastikan Laravel server aktif.';
+    }
+    final data = e.response?.data;
+    if (data is Map<String, dynamic>) {
+      if (data['errors'] is Map) {
+        final errors = data['errors'] as Map;
+        if (errors.isNotEmpty) {
+          final firstVal = errors.values.first;
+          if (firstVal is List && firstVal.isNotEmpty) {
+            return firstVal.first.toString();
+          }
+        }
+      }
+      if (data['message'] != null) {
+        return data['message'].toString();
+      }
+    }
+    return fallback;
   }
 
   void _goToMain(UserModel user) {

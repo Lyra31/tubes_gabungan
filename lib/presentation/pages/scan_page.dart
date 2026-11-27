@@ -16,6 +16,7 @@ class ScanPage extends StatefulWidget {
   final void Function(OutfitHistory) onScanDone;
   final void Function(FavoriteItem, bool add) onFavoriteToggle;
   final bool Function(int productId) isFavorite;
+  final VoidCallback? onOpenFavorit;
 
   const ScanPage({
     super.key,
@@ -24,6 +25,7 @@ class ScanPage extends StatefulWidget {
     required this.onScanDone,
     required this.onFavoriteToggle,
     required this.isFavorite,
+    this.onOpenFavorit,
   });
 
   @override
@@ -69,6 +71,80 @@ class _ScanPageState extends State<ScanPage> {
     ));
   }
 
+  void _showNotDetectedDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFF3F3),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.search_off_rounded,
+                  size: 36, color: AppColors.error),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Pakaian Tidak Terdeteksi',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppColors.navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Pastikan pakaian terlihat jelas dan pencahayaan cukup, lalu coba ambil foto ulang.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.pop(context); // kembali ke ScanTypePage
+                  },
+                  child: const Text('Kembali'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _selectedImage = null;
+                      _imageBytes = null;
+                    });
+                  },
+                  child: const Text('Pilih Foto\nUlang',
+                      textAlign: TextAlign.center),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -95,11 +171,23 @@ class _ScanPageState extends State<ScanPage> {
                 onScanDone:      widget.onScanDone,
                 onFavoriteToggle:widget.onFavoriteToggle,
                 isFavorite:      widget.isFavorite,
+                onOpenFavorit:   widget.onOpenFavorit,
               ),
             ),
           );
         } else if (state is OutfitScanFailure) {
-          _showSnack(state.errorMessage);
+          // Cek apakah error karena pakaian tidak terdeteksi
+          final msg = state.errorMessage.toLowerCase();
+          final isNotDetected = msg.contains('tidak terdeteksi') ||
+              msg.contains('not detected') ||
+              msg.contains('no clothing') ||
+              msg.contains('no garment') ||
+              msg.contains('yolo');
+          if (isNotDetected) {
+            _showNotDetectedDialog();
+          } else {
+            _showSnack(state.errorMessage);
+          }
         }
       },
       builder: (ctx, state) {
@@ -246,16 +334,19 @@ class _ScanPageState extends State<ScanPage> {
             title: const Text('Proses Deteksi'),
           ),
           Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: MediaQuery.of(context).size.height * 0.65,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Foto preview dalam bingkai
                     Container(
-                      width: 220,
-                      height: 220,
+                      width: 190,
+                      height: 190,
                       decoration: BoxDecoration(
                         color: AppColors.surfaceWarm,
                         borderRadius: BorderRadius.circular(20),
@@ -272,15 +363,15 @@ class _ScanPageState extends State<ScanPage> {
                               color: AppColors.textMuted),
                     ),
 
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
 
                     // Progress ring
                     const Stack(
                       alignment: Alignment.center,
                       children: [
                         SizedBox(
-                          width: 100,
-                          height: 100,
+                          width: 92,
+                          height: 92,
                           child: CircularProgressIndicator(
                             strokeWidth: 7,
                             backgroundColor: AppColors.border,
@@ -299,7 +390,7 @@ class _ScanPageState extends State<ScanPage> {
                       ],
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     const Text(
                       'Mendeteksi pakaian...',
                       style: TextStyle(

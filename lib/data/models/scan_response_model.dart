@@ -37,4 +37,17 @@ class ScanResponseModel {
           [],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status,
+      'message': message,
+      'data': {
+        'detected_shirt': detectedShirt.toJson(),
+        'styling_tips': stylingTips,
+        'harmony_targets': harmonyTargets.map((e) => e.toJson()).toList(),
+        'recommendations': recommendations.map((e) => e.toJson()).toList(),
+      },
+    };
+  }
 }

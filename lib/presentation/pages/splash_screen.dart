@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/warm_background.dart';
-import 'login_page.dart';
+import 'onboarding_page.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -31,13 +31,13 @@ class _SplashScreenState extends State<SplashScreen>
 
     _ctrl.forward();
 
-    // Navigasi ke halaman Login setelah 2.8 detik
+    // Navigasi ke Onboarding setelah 2.8 detik
     Future.delayed(const Duration(milliseconds: 2800), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             transitionDuration: const Duration(milliseconds: 500),
-            pageBuilder: (_, __, ___) => const LoginPage(),
+            pageBuilder: (_, __, ___) => const OnboardingPage(),
             transitionsBuilder: (_, anim, __, child) =>
                 FadeTransition(opacity: anim, child: child),
           ),
