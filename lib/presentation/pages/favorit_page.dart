@@ -15,13 +15,19 @@ class FavoritPage extends StatelessWidget {
     required this.onRemove,
   });
 
-  String _fmtUrl(String url) {
-    if (url.isEmpty) return '';
-    if (url.contains('localhost:8000')) {
-      return url.replaceAll('http://localhost:8000', ApiEndpoints.baseStorageUrl);
+  String _fmtUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    var formatted = url;
+    if (formatted.contains('localhost:8000')) {
+      formatted = formatted.replaceAll('http://localhost:8000', ApiEndpoints.baseStorageUrl);
     }
-    if (url.startsWith('/')) return '${ApiEndpoints.baseStorageUrl}$url';
-    return url;
+    if (formatted.contains('127.0.0.1:8000')) {
+      formatted = formatted.replaceAll('http://127.0.0.1:8000', ApiEndpoints.baseStorageUrl);
+    }
+    if (formatted.startsWith('/')) {
+      return '${ApiEndpoints.baseStorageUrl}$formatted';
+    }
+    return formatted;
   }
 
   @override

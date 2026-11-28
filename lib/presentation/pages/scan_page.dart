@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,19 +35,60 @@ class ScanPage extends StatefulWidget {
   State<ScanPage> createState() => _ScanPageState();
 }
 
-class _ScanPageState extends State<ScanPage> {
+class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin {
   final _picker = ImagePicker();
   XFile? _selectedImage;
   Uint8List? _imageBytes;
+  Timer? _progressTimer;
+  double _scanProgress = 0.0;
+  late final AnimationController _scanLineCtrl;
 
   @override
   void initState() {
     super.initState();
+    _scanLineCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    );
     if (widget.initialSource != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _pickImage(widget.initialSource!);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _progressTimer?.cancel();
+    _scanLineCtrl.dispose();
+    super.dispose();
+  }
+
+  void _startProgressSimulation() {
+    _progressTimer?.cancel();
+    setState(() => _scanProgress = 0.06);
+    _scanLineCtrl.repeat(reverse: true);
+    _progressTimer = Timer.periodic(const Duration(milliseconds: 90), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      setState(() {
+        if (_scanProgress < 0.45) {
+          _scanProgress += 0.045;
+        } else if (_scanProgress < 0.78) {
+          _scanProgress += 0.025;
+        } else if (_scanProgress < 0.94) {
+          _scanProgress += 0.008;
+        }
+        if (_scanProgress > 0.94) _scanProgress = 0.94;
+      });
+    });
+  }
+
+  void _stopProgressSimulation() {
+    _progressTimer?.cancel();
+    _scanLineCtrl.stop();
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -67,12 +109,83 @@ class _ScanPageState extends State<ScanPage> {
 
   void _analyzeOutfit() {
     if (_selectedImage == null) return;
+    _startProgressSimulation();
     context.read<OutfitBloc>().add(ScanOutfitSubmitted(
       imageFile:    _selectedImage!,
       imageBytes:   _imageBytes,
       clothingType: widget.clothingType,
       gender:       widget.gender,
     ));
+  }
+
+  void _showMismatchDialog(String detailMessage) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFF4E8),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.warning_amber_rounded,
+                  size: 38, color: Color(0xFFD97706)),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Jenis Pakaian Tidak Sesuai',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppColors.navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              detailMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.pop(context);
+                  },
+                  child: const Text('Ubah Kategori'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _pickImage(ImageSource.gallery);
+                  },
+                  child: const Text('Ganti Foto'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   void _showNotDetectedDialog() {
@@ -165,6 +278,7 @@ class _ScanPageState extends State<ScanPage> {
     return BlocConsumer<OutfitBloc, OutfitState>(
       listener: (ctx, state) {
         if (state is OutfitScanSuccess) {
+          _stopProgressSimulation();
           Navigator.pushReplacement(
             ctx,
             MaterialPageRoute(
@@ -180,14 +294,19 @@ class _ScanPageState extends State<ScanPage> {
             ),
           );
         } else if (state is OutfitScanFailure) {
-          // Cek apakah error karena pakaian tidak terdeteksi
+          _stopProgressSimulation();
+          // Cek apakah error karena kategori tidak sesuai atau pakaian tidak terdeteksi
           final msg = state.errorMessage.toLowerCase();
+          final isMismatch = msg.contains('terdeteksi sebagai') ||
+              msg.contains('kategori');
           final isNotDetected = msg.contains('tidak terdeteksi') ||
               msg.contains('not detected') ||
               msg.contains('no clothing') ||
               msg.contains('no garment') ||
               msg.contains('yolo');
-          if (isNotDetected) {
+          if (isMismatch) {
+            _showMismatchDialog(state.errorMessage);
+          } else if (isNotDetected) {
             _showNotDetectedDialog();
           } else {
             _showSnack(state.errorMessage);
@@ -329,6 +448,23 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   Widget _buildDetectionOverlay(OutfitScanLoading state) {
+    final pct = (_scanProgress * 100).round().clamp(1, 99);
+    final String stageTitle;
+    final int stepNumber;
+    if (_scanProgress < 0.30) {
+      stageTitle = 'Mendeteksi area pakaian...';
+      stepNumber = 1;
+    } else if (_scanProgress < 0.62) {
+      stageTitle = 'Mengekstrak warna dominan...';
+      stepNumber = 2;
+    } else if (_scanProgress < 0.85) {
+      stageTitle = 'Menghitung harmoni warna...';
+      stepNumber = 3;
+    } else {
+      stageTitle = 'Menyiapkan rekomendasi terbaik...';
+      stepNumber = 4;
+    }
+
     return Container(
       color: AppColors.background,
       child: Column(
@@ -347,45 +483,86 @@ class _ScanPageState extends State<ScanPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Foto preview dalam bingkai
+                    // Foto preview dalam bingkai + animasi garis scan
                     Container(
-                      width: 190,
-                      height: 190,
+                      width: 196,
+                      height: 196,
                       decoration: BoxDecoration(
                         color: AppColors.surfaceWarm,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(
-                            color: AppColors.border, width: 2),
+                            color: AppColors.peach, width: 2.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.peach.withAlpha(80),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
-                      child: _imageBytes != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-                              child: Image.memory(_imageBytes!,
-                                  fit: BoxFit.cover),
-                            )
-                          : const Icon(Icons.checkroom_rounded, size: 60,
-                              color: AppColors.textMuted),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (_imageBytes != null)
+                              Image.memory(_imageBytes!, fit: BoxFit.cover)
+                            else
+                              const Icon(Icons.checkroom_rounded,
+                                  size: 60, color: AppColors.textMuted),
+                            AnimatedBuilder(
+                              animation: _scanLineCtrl,
+                              builder: (_, __) => Positioned(
+                                top: _scanLineCtrl.value * 184,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  height: 3,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        AppColors.accent.withAlpha(0),
+                                        AppColors.accent,
+                                        AppColors.accent.withAlpha(0),
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.accent.withAlpha(140),
+                                        blurRadius: 10,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 26),
 
-                    // Progress ring
-                    const Stack(
+                    // Progress ring dengan persentase
+                    Stack(
                       alignment: Alignment.center,
                       children: [
                         SizedBox(
-                          width: 92,
-                          height: 92,
+                          width: 96,
+                          height: 96,
                           child: CircularProgressIndicator(
+                            value: _scanProgress,
                             strokeWidth: 7,
-                            backgroundColor: AppColors.border,
-                            valueColor: AlwaysStoppedAnimation<Color>(
+                            strokeCap: StrokeCap.round,
+                            backgroundColor: AppColors.peachLight,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
                                 AppColors.primary),
                           ),
                         ),
                         Text(
-                          '...',
-                          style: TextStyle(
+                          '$pct%',
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary,
@@ -395,19 +572,20 @@ class _ScanPageState extends State<ScanPage> {
                     ),
 
                     const SizedBox(height: 20),
-                    const Text(
-                      'Mendeteksi pakaian...',
-                      style: TextStyle(
+                    Text(
+                      stageTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Mohon tunggu sebentar',
-                      style: TextStyle(
-                        fontSize: 13,
+                    Text(
+                      'Tahap $stepNumber dari 4 • Mohon tunggu sebentar',
+                      style: const TextStyle(
+                        fontSize: 12.5,
                         color: AppColors.textSecondary,
                       ),
                     ),

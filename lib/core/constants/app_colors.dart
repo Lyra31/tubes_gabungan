@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Brand Warm Cream / Beige System (dari mockup)
-  static const Color background   = Color(0xFFFAF6F1); // Latar utama warm cream
-  static const Color surface      = Color(0xFFFFFFFF); // Kartu putih bersih
-  static const Color surfaceWarm  = Color(0xFFF5EDE3); // Panel hangat sedikit gelap
-  static const Color cardWhite    = Color(0xFFFFFFFF); // Alias untuk surface
+  // Brand Warm Coksu Terang & Soft Pink-Peach (Cerah & Anti-Silau)
+  static const Color background   = Color(0xFFFAF0E6); // Latar utama coksu terang lembut
+  static const Color surface      = Color(0xFFFFF8F3); // Kartu cream-blush cerah (anti-silau)
+  static const Color surfaceWarm  = Color(0xFFF6E6DA); // Panel coksu susu cerah
+  static const Color cardWhite    = Color(0xFFFFF8F3); // Alias untuk surface
 
-  // Warna badge/accent lembut
-  static const Color peach        = Color(0xFFF0D5C0); // Peach lembut
-  static const Color peachLight   = Color(0xFFFAEEE5); // Peach sangat terang
-  static const Color peachDark    = Color(0xFFE8C4A4); // Peach sedikit gelap
+  // Warna badge/accent coksu & pink-peach lembut
+  static const Color peach        = Color(0xFFFAD4C6); // Pink-peach lembut cerah
+  static const Color peachLight   = Color(0xFFFFEFE9); // Blush-cream sangat terang
+  static const Color peachDark    = Color(0xFFF2C0AE); // Rose-peach hangat
 
   // Navy (alias primary, lebih eksplisit)
   static const Color navy         = Color(0xFF1E2D3D); // Navy gelap
@@ -37,8 +37,8 @@ class AppColors {
   static const Color textOnDark    = Color(0xFFFFFFFF);
 
   // Border
-  static const Color border        = Color(0xFFECE5DC);
-  static const Color borderLight   = Color(0xFFF5F0EA);
+  static const Color border        = Color(0xFFF0DFD5);
+  static const Color borderLight   = Color(0xFFF7ECE5);
 
   // Helper: konversi hex string ke Color
   static Color fromHex(String hexString) {

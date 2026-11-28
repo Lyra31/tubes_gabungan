@@ -19,8 +19,8 @@ class HomePage extends StatelessWidget {
   });
 
   static const Color navy = Color(0xFF183456);
-  static const Color cream = Color(0xFFFFF6EF);
-  static const Color peach = Color(0xFFFFC39F);
+  static const Color cream = Color(0xFFFAF0E6); // Coksu terang cerah
+  static const Color peach = Color(0xFFFAD4C6); // Pink-peach lembut cerah
   static const Color muted = Color(0xFF68758A);
 
   bool _isFavorite(int productId) =>
@@ -253,8 +253,8 @@ class HomePage extends StatelessWidget {
           gradient: const LinearGradient(
             colors: [
               Color(0xFF1A2E47),
-              Color(0xFF284261),
-              Color(0xFF3E4B63),
+              Color(0xFF1A2E47),
+              Color(0xFF233954),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -271,53 +271,46 @@ class HomePage extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            // Motif lingkaran hangat peach/emas
+            // Foto rak pakaian estetik di sisi kanan dengan gradasi menyatu ke Navy
             Positioned(
-              right: -30,
-              top: -45,
-              child: Container(
-                width: 170,
-                height: 170,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFFF6C6A5).withValues(alpha: 0.35),
-                      const Color(0xFFF6C6A5).withValues(alpha: 0.0),
-                    ],
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: desktop ? 270 : 195,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    'assets/images/banner_scan_rack.jpg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
                   ),
-                  shape: BoxShape.circle,
-                ),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        stops: const [0.0, 0.35, 0.75, 1.0],
+                        colors: [
+                          const Color(0xFF1A2E47),
+                          const Color(0xFF1A2E47).withValues(alpha: 0.85),
+                          const Color(0xFF1A2E47).withValues(alpha: 0.18),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+            // Sparkle aksen halus di pojok kanan atas
             Positioned(
-              right: 55,
-              bottom: -55,
-              child: Container(
-                width: 130,
-                height: 130,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFD8BE).withValues(alpha: 0.14),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            // Motif ikon gantungan & sparkle
-            Positioned(
-              right: 14,
-              bottom: -18,
-              child: Icon(
-                Icons.checkroom_rounded,
-                size: desktop ? 145 : 120,
-                color: const Color(0xFFFFE5D2).withValues(alpha: 0.16),
-              ),
-            ),
-            Positioned(
-              right: 26,
-              top: 18,
+              right: 16,
+              top: 12,
               child: Icon(
                 Icons.auto_awesome_rounded,
-                size: 22,
-                color: const Color(0xFFFFD8BE).withValues(alpha: 0.65),
+                size: 18,
+                color: const Color(0xFF1A2E47).withValues(alpha: 0.45),
               ),
             ),
             Padding(
@@ -736,80 +729,141 @@ class HomePage extends StatelessWidget {
   void _showNotifications(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: cream,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 14, 24, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0D6CA),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            const Row(
+      builder: (sheetCtx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetCtx).size.height * 0.78,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.notifications_active_rounded,
-                    color: navy, size: 22),
-                SizedBox(width: 10),
-                Text(
-                  'Notifikasi OutfitKu',
-                  style: TextStyle(
-                    color: navy,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE0D6CA),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEDE2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.notifications_active_rounded,
+                        color: navy,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Notifikasi OutfitKu',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: navy.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        '4 Info',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // 1. Inspirasi Palet Warna Hari Ini
+                _notifItem(
+                  icon: Icons.palette_rounded,
+                  iconColor: const Color(0xFFD4875E),
+                  title: 'Inspirasi Palet Hari Ini',
+                  desc:
+                      'Padukan warna Cream atau Beige dengan Navy untuk kesan bersih, rapi, dan elegan!',
+                  time: 'Hari ini',
+                  swatches: const [
+                    Color(0xFFF5E6D3),
+                    Color(0xFFC3B091),
+                    Color(0xFF183456),
+                  ],
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    _showTips(context);
+                  },
+                ),
+                const SizedBox(height: 10),
+
+                // 2. Update Katalog & Gender
+                _notifItem(
+                  icon: Icons.checkroom_rounded,
+                  iconColor: const Color(0xFF3E7BFA),
+                  title: '17.200+ Katalog Siap Dipadukan',
+                  desc:
+                      'Tersedia pilihan Outfit Wanita & Pria lengkap untuk Atasan maupun Bawahan.',
+                  time: 'Baru',
+                ),
+                const SizedBox(height: 10),
+
+                // 3. Koleksi Favorit
+                _notifItem(
+                  icon: Icons.favorite_rounded,
+                  iconColor: const Color(0xFFE25555),
+                  title: 'Koleksi Favoritmu',
+                  desc: favorites.isEmpty
+                      ? 'Belum ada favorit tersimpan. Scan pakaianmu lalu ketuk ❤️ pada rekomendasi!'
+                      : 'Kamu punya ${favorites.length} outfit serasi tersimpan. Ketuk untuk melihatnya.',
+                  time: 'Akun aktif',
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    onSwitchTab(1);
+                  },
+                ),
+                const SizedBox(height: 10),
+
+                // 4. Panduan Undertone Kulit
+                _notifItem(
+                  icon: Icons.face_retouching_natural_rounded,
+                  iconColor: const Color(0xFF2E9E6B),
+                  title: 'Panduan Warna & Undertone',
+                  desc:
+                      'Cek warna outfit paling cocok untuk Warm, Cool, atau Neutral skin tone kamu.',
+                  time: 'Tips',
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    _showStyleGuide(context);
+                  },
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            _notifItem(
-              icon: Icons.auto_awesome_rounded,
-              iconColor: const Color(0xFFD4875E),
-              title: 'Inspirasi Gaya Hari Ini',
-              desc:
-                  'Coba padukan warna Cream atau Beige dengan Navy untuk kesan bersih, rapi, dan elegan!',
-              time: 'Baru saja',
-            ),
-            const SizedBox(height: 10),
-            _notifItem(
-              icon: Icons.favorite_rounded,
-              iconColor: const Color(0xFFE25555),
-              title: 'Koleksi Favoritmu',
-              desc: favorites.isEmpty
-                  ? 'Kamu belum menyimpan favorit. Scan pakaianmu lalu tekan ikon ❤️ pada rekomendasi!'
-                  : 'Kamu memiliki ${favorites.length} outfit tersimpan di tab Favorit.',
-              time: 'Akun aktif',
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(sheetCtx);
-                  _goScan(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: navy,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text('Mulai Scan Outfit Sekarang'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -821,64 +875,113 @@ class HomePage extends StatelessWidget {
     required String title,
     required String desc,
     required String time,
+    List<Color>? swatches,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFFE7D9)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFFFE7D9)),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          color: navy,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              color: navy,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: cream,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            time,
+                            style: const TextStyle(
+                              color: muted,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 4),
                     Text(
-                      time,
+                      desc,
                       style: const TextStyle(
                         color: muted,
-                        fontSize: 11,
+                        fontSize: 12,
+                        height: 1.4,
                       ),
                     ),
+                    if (swatches != null && swatches.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          ...swatches.map(
+                            (c) => Container(
+                              width: 16,
+                              height: 16,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: BoxDecoration(
+                                color: c,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFE2D6CA),
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          const Text(
+                            'Lihat Tips →',
+                            style: TextStyle(
+                              color: navy,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  desc,
-                  style: const TextStyle(
-                    color: muted,
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1016,29 +1119,6 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(sheetCtx);
-                  _goScan(context);
-                },
-                icon: const Icon(Icons.camera_enhance_rounded, size: 18),
-                label: const Text(
-                  'Scan Pakaian Sesuai Gayamu →',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: navy,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
                 ),
               ),
             ),
@@ -1324,30 +1404,6 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(sheetCtx);
-                  _goScan(context);
-                },
-                icon: const Icon(Icons.camera_enhance_rounded, size: 18),
-                label: const Text(
-                  'Coba Scan Pakaian Sekarang →',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: navy,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
                 ),
               ),
             ),

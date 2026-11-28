@@ -48,7 +48,7 @@ class OutfitRemoteDataSourceImpl implements OutfitRemoteDataSource {
       }
     } on DioException catch (e) {
       final errorMsg = e.response?.data?['message'] ?? e.message ?? 'Koneksi ke server bermasalah';
-      throw Exception('Server Error ($errorMsg)');
+      throw Exception(errorMsg);
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
     }
@@ -71,7 +71,7 @@ class OutfitRemoteDataSourceImpl implements OutfitRemoteDataSource {
       }
     } on DioException catch (e) {
       final errorMsg = e.response?.data?['message'] ?? e.message ?? 'Gagal memuat data';
-      throw Exception('Server Error ($errorMsg)');
+      throw Exception(errorMsg);
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
     }

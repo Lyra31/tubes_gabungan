@@ -111,7 +111,7 @@ class _ScanTypePageState extends State<ScanTypePage> {
                 Expanded(
                   child: _buildGenderChip(
                     label: 'Wanita',
-                    icon: Icons.female_rounded,
+                    imageAsset: 'assets/images/gender_wanita.jpg',
                     isSelected: _selectedGender == 'Wanita',
                     onTap: () => setState(() => _selectedGender = 'Wanita'),
                   ),
@@ -120,7 +120,7 @@ class _ScanTypePageState extends State<ScanTypePage> {
                 Expanded(
                   child: _buildGenderChip(
                     label: 'Pria',
-                    icon: Icons.male_rounded,
+                    imageAsset: 'assets/images/gender_pria.jpg',
                     isSelected: _selectedGender == 'Pria',
                     onTap: () => setState(() => _selectedGender = 'Pria'),
                   ),
@@ -133,8 +133,12 @@ class _ScanTypePageState extends State<ScanTypePage> {
             // ── Kartu Atasan ──
             _buildTypeCard(
               clothingType: 'Atasan',
-              subtitle: 'Contoh: kemeja, kaos, blouse, jaket',
-              icon: Icons.dry_cleaning_rounded,
+              subtitle: _selectedGender == 'Wanita'
+                  ? 'Contoh: blouse, kemeja, kaos, blazer'
+                  : 'Contoh: kemeja, kaos, polo, jaket',
+              imageAsset: _selectedGender == 'Wanita'
+                  ? 'assets/images/atasan_wanita.jpg'
+                  : 'assets/images/atasan_pria.jpg',
               accentBg: const Color(0xFFFFEFE3),
               isSelected: _selected == 'Atasan',
               onTap: () => setState(() => _selected = 'Atasan'),
@@ -144,8 +148,12 @@ class _ScanTypePageState extends State<ScanTypePage> {
             // ── Kartu Bawahan ──
             _buildTypeCard(
               clothingType: 'Bawahan',
-              subtitle: 'Contoh: celana jeans, chino, rok',
-              icon: Icons.style_rounded,
+              subtitle: _selectedGender == 'Wanita'
+                  ? 'Contoh: kulot, celana bahan, jeans, rok'
+                  : 'Contoh: celana chino, jeans, trousers',
+              imageAsset: _selectedGender == 'Wanita'
+                  ? 'assets/images/bawahan_wanita.jpg'
+                  : 'assets/images/bawahan_pria.jpg',
               accentBg: const Color(0xFFE9EFF6),
               isSelected: _selected == 'Bawahan',
               onTap: () => setState(() => _selected = 'Bawahan'),
@@ -157,9 +165,9 @@ class _ScanTypePageState extends State<ScanTypePage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.peach),
+                border: Border.all(color: AppColors.peachDark),
               ),
               child: Row(
                 children: [
@@ -233,7 +241,7 @@ class _ScanTypePageState extends State<ScanTypePage> {
                     label: const Text('Pilih dari\nGaleri',
                         textAlign: TextAlign.center),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -253,7 +261,7 @@ class _ScanTypePageState extends State<ScanTypePage> {
 
   Widget _buildGenderChip({
     required String label,
-    required IconData icon,
+    required String imageAsset,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -261,10 +269,10 @@ class _ScanTypePageState extends State<ScanTypePage> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.navy : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? AppColors.navy : AppColors.border,
             width: 1.5,
@@ -282,12 +290,24 @@ class _ScanTypePageState extends State<ScanTypePage> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 19,
-              color: isSelected ? Colors.white : AppColors.navy,
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected ? AppColors.peach : AppColors.border,
+                  width: 1.5,
+                ),
+              ),
+              child: ClipOval(
+                child: Image.asset(
+                  imageAsset,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 9),
             Text(
               'Outfit $label',
               style: TextStyle(
@@ -305,7 +325,7 @@ class _ScanTypePageState extends State<ScanTypePage> {
   Widget _buildTypeCard({
     required String clothingType,
     required String subtitle,
-    required IconData icon,
+    required String imageAsset,
     required Color accentBg,
     required bool isSelected,
     required VoidCallback onTap,
@@ -314,9 +334,9 @@ class _ScanTypePageState extends State<ScanTypePage> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFF8F2) : AppColors.surface,
+          color: isSelected ? const Color(0xFFFDF7F0) : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? AppColors.accent : AppColors.border,
@@ -335,16 +355,22 @@ class _ScanTypePageState extends State<ScanTypePage> {
         child: Row(
           children: [
             Container(
-              width: 68,
-              height: 68,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
                 color: accentBg,
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.peach.withAlpha(180)
+                      : AppColors.border.withAlpha(120),
+                  width: 1,
+                ),
               ),
-              child: Icon(
-                icon,
-                size: 32,
-                color: isSelected ? AppColors.accent : AppColors.navy,
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                imageAsset,
+                fit: BoxFit.cover,
               ),
             ),
             const SizedBox(width: 16),
