@@ -321,31 +321,37 @@ class RiwayatPage extends StatelessWidget {
                     const SizedBox(height: 5),
 
                     // Harmoni & jumlah rekomendasi
-                    Row(
-                      children: [
-                        if (item.harmonyType.isNotEmpty) ...[
-                          Text(
-                            item.harmonyType,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (item.harmonyType.isNotEmpty) ...[
+                            TextSpan(
+                              text: item.harmonyType,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.accent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const TextSpan(
+                              text: ' • ',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                          TextSpan(
+                            text: '$recCount Rekomendasi $pairTarget',
                             style: const TextStyle(
                               fontSize: 11.5,
-                              color: AppColors.accent,
-                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
                             ),
                           ),
-                          const Text(
-                            ' • ',
-                            style: TextStyle(
-                                fontSize: 11.5, color: AppColors.textMuted),
-                          ),
                         ],
-                        Text(
-                          '$recCount Rekomendasi $pairTarget',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),

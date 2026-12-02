@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 class ApiEndpoints {
-  static const String serverHost = '10.0.166.161:8000';
+  static const String serverHost = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: '192.168.1.101:8000',
+  );
 
   static String get baseUrl {
     if (kIsWeb) return 'http://127.0.0.1:8000/api/v1';
