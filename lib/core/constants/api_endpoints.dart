@@ -1,14 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 class ApiEndpoints {
+  static const String serverHost = '10.0.166.161:8000';
+
   static String get baseUrl {
     if (kIsWeb) return 'http://127.0.0.1:8000/api/v1';
-    return 'http://10.0.2.2:8000/api/v1';
+    return 'http://$serverHost/api/v1';
   }
 
   static String get baseStorageUrl {
     if (kIsWeb) return 'http://127.0.0.1:8000';
-    return 'http://10.0.2.2:8000';
+    return 'http://$serverHost';
   }
 
   // Auth

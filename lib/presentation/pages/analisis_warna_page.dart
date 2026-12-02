@@ -131,7 +131,36 @@ class _AnalisisWarnaPageState extends State<AnalisisWarnaPage> {
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+
+                  // Badge Hasil Deteksi Otomatis AI (CNN + K-Means)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.peachLight.withAlpha(130),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.peachDark.withAlpha(120)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.auto_awesome_rounded,
+                            color: AppColors.accent, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Terdeteksi Otomatis: $clothingType • Mencari padanan ${clothingType == 'Bawahan' ? 'Atasan' : 'Bawahan'}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
 
                   // Warna Dominan
                   const Text('Warna Dominan',

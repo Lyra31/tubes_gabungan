@@ -279,13 +279,17 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
       listener: (ctx, state) {
         if (state is OutfitScanSuccess) {
           _stopProgressSimulation();
+          final resolvedType = state.result.detectedShirt.detectedCategory ??
+              (widget.clothingType.toLowerCase() == 'auto'
+                  ? 'Atasan'
+                  : widget.clothingType);
           Navigator.pushReplacement(
             ctx,
             MaterialPageRoute(
               builder: (_) => AnalisisWarnaPage(
                 scanResult:      state.result,
                 localImageBytes: state.localImageBytes,
-                clothingType:    widget.clothingType,
+                clothingType:    resolvedType,
                 onScanDone:      widget.onScanDone,
                 onFavoriteToggle:widget.onFavoriteToggle,
                 isFavorite:      widget.isFavorite,
@@ -320,7 +324,11 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
           backgroundColor: AppColors.background,
           appBar: AppBar(
             leading: const BackButton(),
-            title: Text('Scan ${widget.clothingType} (${widget.gender})'),
+            title: Text(
+              widget.clothingType.toLowerCase() == 'auto'
+                  ? 'Scan Otomatis (${widget.gender})'
+                  : 'Scan ${widget.clothingType} (${widget.gender})',
+            ),
           ),
           body: Stack(
             children: [
