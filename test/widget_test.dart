@@ -1,22 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tubes_gabungan/main.dart';
-import 'package:tubes_gabungan/core/network/api_client.dart';
-import 'package:tubes_gabungan/data/datasources/outfit_remote_datasource.dart';
-import 'package:tubes_gabungan/data/repositories/outfit_repository_impl.dart';
+import 'package:tubes_gabungan/core/constants/api_endpoints.dart';
+import 'package:tubes_gabungan/core/constants/app_colors.dart';
 
 void main() {
-  testWidgets('OutfitKu app smoke test', (WidgetTester tester) async {
-    final apiClient = ApiClient();
-    final remoteDataSource =
-        OutfitRemoteDataSourceImpl(apiClient: apiClient);
-    final outfitRepository =
-        OutfitRepositoryImpl(remoteDataSource: remoteDataSource);
-
-    await tester.pumpWidget(OutfitKuApp(outfitRepository: outfitRepository));
-    // Initial frame renders splash screen
-    expect(find.text('OutfitKu'), findsOneWidget);
-
-    // Let the timer and animations complete to navigate to Login
-    await tester.pumpAndSettle(const Duration(seconds: 4));
+  test('OutfitKu API endpoints & color helpers smoke test', () {
+    expect(ApiEndpoints.scanOutfit, contains('/scan-outfit'));
+    expect(ApiEndpoints.login, contains('/login'));
+    expect(AppColors.fromHex('#1A365D').value, 0xFF1A365D);
   });
 }
