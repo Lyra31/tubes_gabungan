@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class ApiEndpoints {
   static const String defaultBaseOrigin = String.fromEnvironment(
     'API_ORIGIN',
