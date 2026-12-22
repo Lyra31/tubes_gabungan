@@ -1,19 +1,17 @@
 import 'package:flutter/foundation.dart';
 
 class ApiEndpoints {
-  static const String serverHost = String.fromEnvironment(
-    'API_HOST',
-    defaultValue: '192.168.1.101:8000',
+  static const String defaultBaseOrigin = String.fromEnvironment(
+    'API_ORIGIN',
+    defaultValue: 'https://backendoutfitku-production.up.railway.app',
   );
 
   static String get baseUrl {
-    if (kIsWeb) return 'http://127.0.0.1:8000/api/v1';
-    return 'http://$serverHost/api/v1';
+    return '$defaultBaseOrigin/api/v1';
   }
 
   static String get baseStorageUrl {
-    if (kIsWeb) return 'http://127.0.0.1:8000';
-    return 'http://$serverHost';
+    return defaultBaseOrigin;
   }
 
   // Auth
