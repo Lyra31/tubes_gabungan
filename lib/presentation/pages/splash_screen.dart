@@ -50,8 +50,8 @@ class _SplashScreenState extends State<SplashScreen>
 
     _ctrl.forward();
 
-    // Otomatis masuk ke LoginPage setelah 20 menit (atau tap layar untuk langsung lanjut)
-    Future.delayed(const Duration(minutes: 20), _goToLogin);
+    // Otomatis masuk ke LoginPage setelah 3 detik (atau tap layar untuk langsung lanjut)
+    Future.delayed(const Duration(seconds: 3), _goToLogin);
   }
 
   @override
